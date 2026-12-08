@@ -9,7 +9,7 @@ $ProgressPreference = 'SilentlyContinue'
 
 $files = [ordered]@{
   'migan_fp16.tflite'          = 'https://huggingface.co/litert-community/MI-GAN-512-Places2-LiteRT/resolve/main/migan_fp16.tflite'
-  'selfie_segmenter.tflite'    = 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite'
+  'deeplab_v3.tflite'    = 'https://storage.googleapis.com/mediapipe-models/image_segmenter/deeplab_v3/float32/1/deeplab_v3.tflite'
   'magic_touch.tflite'         = 'https://storage.googleapis.com/mediapipe-models/interactive_segmenter/magic_touch/float32/latest/magic_touch.tflite'
   'style_predict_int8.tflite'  = 'https://tfhub.dev/google/lite-model/magenta/arbitrary-image-stylization-v1-256/int8/prediction/1?lite-format=tflite'
   'style_transfer_int8.tflite' = 'https://tfhub.dev/google/lite-model/magenta/arbitrary-image-stylization-v1-256/int8/transfer/1?lite-format=tflite'
@@ -20,7 +20,7 @@ Invoke-WebRequest 'https://qaihub-public-assets.s3.us-west-2.amazonaws.com/qai-h
 Expand-Archive "$tmp/r.zip" "$tmp/r" -Force
 Copy-Item (Get-ChildItem "$tmp/r" -Recurse -Filter real_esrgan_general_x4v3.tflite).FullName $out -Force
 
-$names = @('migan_fp16','selfie_segmenter','magic_touch','style_predict_int8','style_transfer_int8','real_esrgan_general_x4v3')
+$names = @('migan_fp16','deeplab_v3','magic_touch','style_predict_int8','style_transfer_int8','real_esrgan_general_x4v3')
 $total = 0; $fail = $false
 foreach ($n in $names) {
   $p = Join-Path $out "$n.tflite"

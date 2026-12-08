@@ -107,7 +107,7 @@ class SelfieHandler implements WorkerHandler {
     final w = a['w'] as int, h = a['h'] as int;
     switch (op) {
       case 'segment':
-        final m = selfieMask(unpack(a['rgba'] as Object), w, h, (i) => session.run([i]).first);
+        final m = personMask(unpack(a['rgba'] as Object), w, h, (i) => session.run([i]).first);
         return {
           'mask': pack(m),
           if (a['rgbaMask'] == true) 'maskRgba': pack(maskToRgba(m)),

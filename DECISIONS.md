@@ -15,3 +15,5 @@
 13. **ESRGAN TF-Hub fallback**: not bundled (budget). `fetch_models` no longer downloads it.
 14. **Emulator caveat**: the Android emulator image available here is x86_64 CPU only; GPU-delegate and speed numbers must come from a real phone (BENCHMARKS.md).
 15. **APK size**: measured arm64 release = 56.6 MB with stored models. Breakdown: models 30 MB, libflutter 10.8 MB, libapp 6 MB, TFLite + GPU native libs 6.7 MB. The 45 MB target cannot be met together with the 30 MB model budget. Models are therefore left compressed (`noCompress` removed, about -4 MB) because they are copied to a file before use. Further levers: drop MagicTouch (-6 MB), or deliver the model pack as an on-demand asset.
+16. **LiteRT 1.4.2**: `tflite_flutter` 0.12.1 pins 1.4.0, which cannot run MI-GAN ("Input tensor 137 lacks data"), so `android/app/build.gradle.kts` forces 1.4.2.
+17. **DeepLab v3 replaces the Selfie Segmenter**: the selfie model needs the MediaPipe-only op `Convolution2DTransposeBias`, which the stock runtime lacks. DeepLab v3 loads on it, at the cost of a larger file (2.8 MB against 0.25 MB). This supersedes the model sizes quoted above.

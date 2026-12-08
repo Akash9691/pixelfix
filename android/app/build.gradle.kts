@@ -46,3 +46,10 @@ android {
 flutter {
     source = "../.."
 }
+
+// tflite_flutter pins LiteRT 1.4.0, which cannot run MI-GAN ("Input tensor 137 lacks data").
+configurations.all {
+    resolutionStrategy {
+        force("com.google.ai.edge.litert:litert:1.4.2", "com.google.ai.edge.litert:litert-gpu:1.4.2")
+    }
+}

@@ -7,7 +7,7 @@ PixelFix edits photos with small neural networks that run **entirely on the phon
 | Magic Eraser | Brush over an object, it disappears | MI-GAN 512 (fp16) |
 | Tap-to-Select | Tap an object, it is masked (editable with the brush) | MediaPipe MagicTouch |
 | Expand | Extend to 1:1, 4:5, 16:9, 9:16 or custom | MI-GAN (border = hole) |
-| Background Studio | Remove / blur / replace the background | MediaPipe Selfie Segmenter |
+| Background Studio | Remove / blur / replace the background | DeepLab v3 |
 | AI Upscale 2× / 4× | Sharpen and enlarge | Real-ESRGAN General x4v3 |
 | Art Styles | 6 bundled styles or any gallery image, strength slider | Magenta stylization (int8) |
 | Smart Combos | Remove person · Old photo fix · Insta fit | chains of the above |
@@ -30,7 +30,7 @@ flowchart LR
   UI -->|CustomPainter| CANVAS[Canvas<br/>vector mask paths]
   REG -->|spawn / call| W1[Worker isolate: MI-GAN]
   REG --> W2[Worker isolate: MagicTouch]
-  REG --> W3[Worker isolate: Selfie]
+  REG --> W3[Worker isolate: DeepLab]
   REG --> W4[Worker isolate: Real-ESRGAN]
   REG --> W5[Worker isolate: Magenta]
   W1 --> TF[TFLite interpreter<br/>GPU → CPU fallback]
@@ -47,7 +47,7 @@ flowchart LR
 
 * **MI-GAN**: a small generator network. It sees the picture with a hole (mask) and paints plausible content into the hole. For erasing, only a square window around the hole is processed at 512×512 and just the masked pixels are blended back (feathered edge). For Expand, the new border is the hole.
 * **MagicTouch**: segmentation network that gets the picture plus a dot where you tapped, and returns the mask of that object.
-* **Selfie Segmenter**: 256×256 person/background mask, enlarged and softened.
+* **DeepLab v3**: labels each pixel of a 257×257 copy; the "person" pixels form the mask, which is enlarged and softened.
 * **Real-ESRGAN**: ×4 super-resolution on 128 px tiles, overlaps cross-faded.
 * **Magenta stylization**: a *predict* network turns a style image into 100 numbers; a *transfer* network repaints your photo with them.
 
@@ -62,7 +62,7 @@ flutter build appbundle
 
 > **Windows note:** if the project path contains `&` (for example `tflite&flutter`), Gradle fails. Build through a junction without special characters: `mklink /J C:\pixelfix "<path>\pixelfix"` and run Flutter from `C:\pixelfix`.
 
-Models (≈ 29.4 MiB) are listed with sources, licences and tensor shapes in [`assets/models/MODELS.md`](assets/models/MODELS.md).
+Models (≈ 31.8 MiB) are listed with sources, licences and tensor shapes in [`assets/models/MODELS.md`](assets/models/MODELS.md).
 
 ## Release sizes
 
@@ -70,13 +70,13 @@ Measured from `flutter build apk --release --split-per-abi` (R8 + resource shrin
 
 | APK | Size |
 |---|---|
-| arm64-v8a | **54.0 MB** |
-| armeabi-v7a | 49.2 MB |
-| x86_64 | 56.9 MB |
+| arm64-v8a | **56.6 MB** |
+| armeabi-v7a | 51.5 MB |
+| x86_64 | 59.6 MB |
 
-The 45 MB arm64 target is **not met**: bundled models are 30 MB and the Flutter engine (10.8 MB), Dart code (6 MB) and the TFLite + GPU native libraries (6.7 MB) are fixed overhead. See `DECISIONS.md` #15 for the options (drop MagicTouch: about -6 MB, or an on-demand model pack). `flutter build appbundle` was not run in this environment.
+The 45 MB arm64 target is **not met**: bundled models are 33 MB and the Flutter engine (10.8 MB), Dart code (6 MB) and the TFLite + GPU native libraries (6.7 MB) are fixed overhead. See `DECISIONS.md` #15 for the options (drop MagicTouch: about -6 MB, or an on-demand model pack). `flutter build appbundle` was not run in this environment.
 
-**Verification status:** unit and widget tests pass and the release build works. The app was installed and rendered on an Android emulator, but that emulator was too slow on the build machine to drive the AI tools. The model pipelines have therefore **not been run on a device**: the tensor layouts were checked with the LiteRT interpreter in Python and the pixel logic with fake models in unit tests. Please run each tool once on your phone and fill `BENCHMARKS.md`.
+**Verification status:** unit and widget tests pass. On an x86_64 Android emulator, every model loads and its pipeline runs to completion in a release build. The editor UI was not driven end to end there, output quality has not been reviewed, and nothing has been measured on a phone yet, so `BENCHMARKS.md` is still blank.
 
 ## Tests
 

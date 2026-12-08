@@ -123,13 +123,16 @@ void main() {
       expect(t[at(5, 5, 0)], 1.0);
     });
 
-    test('selfie mask is upscaled to image size', () {
+    test('person mask uses the person class and is upscaled to image size', () {
       final img = gradientImg(300, 200);
-      final m = selfieMask(img, 300, 200, (i) {
-        final o = Float32List(256 * 256);
-        for (var y = 0; y < 256; y++) {
-          for (var x = 0; x < 256; x++) {
-            o[y * 256 + x] = x > 128 ? 1.0 : 0.0;
+      final m = personMask(img, 300, 200, (i) {
+        expect(i.length, personSize * personSize * 3);
+        expect(i.every((v) => v >= -1 && v <= 1), isTrue);
+        final o = Float32List(personSize * personSize * vocClasses);
+        for (var y = 0; y < personSize; y++) {
+          for (var x = 0; x < personSize; x++) {
+            // Right half scores "person", left half scores "background".
+            o[(y * personSize + x) * vocClasses + (x > 128 ? personClass : 0)] = 20;
           }
         }
         return o;

@@ -1,7 +1,7 @@
 # Viva notes (likely questions, short answers)
 
 **1. What does PixelFix do?**
-An offline Android photo editor. Six small neural networks run on the phone: object removal (MI-GAN), tap-to-select (MediaPipe MagicTouch), background removal (Selfie Segmenter), super-resolution (Real-ESRGAN), art styles (Magenta) and image expansion (MI-GAN again).
+An offline Android photo editor. Six small neural networks run on the phone: object removal (MI-GAN), tap-to-select (MediaPipe MagicTouch), background removal (DeepLab v3), super-resolution (Real-ESRGAN), art styles (Magenta) and image expansion (MI-GAN again).
 
 **2. Why on-device and not a server?**
 Privacy (photos never leave the phone), no network latency or cost, works in airplane mode, and nothing to host. Trade-off: models must be small and the phone's CPU/GPU limits speed.
@@ -28,7 +28,7 @@ Real-ESRGAN expects a fixed 128×128 input. I cut the photo into 128 px tiles wi
 The GPU delegate runs the graph on the phone GPU (often faster). It can fail on some devices/ops, so a worker tries GPU first, validates a warm-up run (also checks for NaN) and falls back to the CPU with 4 threads. Settings lets you force either.
 
 **10. What is quantization? Which models use it?**
-Storing weights with fewer bits: fp16 (MI-GAN, selfie) halves the size, int8 (Magenta) quarters it, at a small accuracy cost. Inputs/outputs of all bundled models are still float32.
+Storing weights with fewer bits: fp16 (MI-GAN) halves the size, int8 (Magenta) quarters it, at a small accuracy cost. Inputs/outputs of all bundled models are still float32.
 
 **11. How does style transfer work here?**
 Two networks: *predict* turns a style image into a 100-number "style bottleneck"; *transfer* repaints the content image given that vector. Strength = mix of the style vector and the photo's own vector.
@@ -40,7 +40,7 @@ Every model lives in its own long-lived worker isolate (Dart thread) which also 
 Models load lazily; at most two stay loaded (LRU). Photos are capped at 3000 px; undo steps are PNG files in the temp folder (max 20), not RAM.
 
 **14. Limitations?**
-Large holes and complex backgrounds look artificial (a 512 px network); outpainting works best on sky/sand/water; the selfie model is for people; Real-ESRGAN may invent texture; MagicTouch needs a clear object under the tap; no HD (LaMa) model.
+Large holes and complex backgrounds look artificial (a 512 px network); outpainting works best on sky/sand/water; the background model only picks out people and its edges are rough around hair; Real-ESRGAN may invent texture; MagicTouch needs a clear object under the tap; no HD (LaMa) model.
 
 **15. Future scope?**
 LaMa HD eraser as an optional download, NPU delegates, video, batch processing, text-guided editing with a small diffusion model.

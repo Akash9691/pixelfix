@@ -49,7 +49,11 @@ class ModelRegistry extends ChangeNotifier {
       _workers[id] = w; // mark most recently used
       return Future.value(w);
     }
-    return _loading[id] ??= _load(id).whenComplete(() => _loading.remove(id));
+    // Block body on purpose: remove() returns this very future, and whenComplete
+    // would wait for it if the callback returned it (deadlock).
+    return _loading[id] ??= _load(id).whenComplete(() {
+      _loading.remove(id);
+    });
   }
 
   Future<InferenceWorker> _load(ModelId id) async {

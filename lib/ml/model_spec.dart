@@ -42,11 +42,11 @@ const modelSpecs = <ModelId, ModelSpec>{
   ),
   ModelId.selfie: ModelSpec(
     id: ModelId.selfie,
-    name: 'MediaPipe Selfie Segmenter',
+    name: 'DeepLab v3 (person)',
     task: 'Background Studio (person mask)',
-    assets: ['selfie_segmenter.tflite'],
-    inputSize: '256×256×3',
-    sizeMb: 0.25,
+    assets: ['deeplab_v3.tflite'],
+    inputSize: '257×257×3',
+    sizeMb: 2.8,
   ),
   ModelId.upscale: ModelSpec(
     id: ModelId.upscale,

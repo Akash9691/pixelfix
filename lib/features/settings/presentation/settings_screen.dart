@@ -134,7 +134,7 @@ class _ModelLicences extends StatelessWidget {
   Widget build(BuildContext context) {
     const items = [
       'MI-GAN (Picsart AI Research, ICCV 2023): MIT',
-      'MediaPipe Selfie Segmenter and MagicTouch (Google): Apache-2.0',
+      'DeepLab v3 and MediaPipe MagicTouch (Google): Apache-2.0',
       'Real-ESRGAN General x4v3 (xinntao; Qualcomm AI Hub build): BSD-3-Clause',
       'Magenta Arbitrary Image Stylization (Google): Apache-2.0',
       'Style images: public-domain paintings (Wikimedia Commons)',

@@ -9,7 +9,7 @@ Confirmed model I/O is in `assets/models/MODELS.md`. Decisions in `DECISIONS.md`
 | 3 | Editor shell: import, canvas, brush, undo/redo, compare, export | done | Path-based mask, custom pointer gestures, file-based history (20). |
 | 4 | Magic Eraser (MI-GAN crop → run → feathered composite) | done | Window planner + overlap for big holes; unit-tested with a fake model; polarity/layout checked in Python on a real photo. |
 | 5 | Tap-to-Select (MagicTouch) | done | Direct TFLite, tap = disk channel (r=20/512). No DeepLab fallback needed. |
-| 6 | Background Studio | done | Selfie 256² mask → blur + soft threshold → transparent / blur / colour / gradient / photo. |
+| 6 | Background Studio | done | DeepLab v3 257² person mask → blur + soft threshold → transparent / blur / colour / gradient / photo. |
 | 7 | Expand | done | Mirror prefill, overlapping windows, 50 % cap per side. |
 | 8 | Upscale | done | 128 px tiles, 16 px overlap, cross-fade, progress + cancel, 4096 px cap. |
 | 9 | Art styles | done | 6 bundled styles (+ gallery), bottleneck cache, strength blend, preview 384² / full tiled. |

@@ -13,7 +13,7 @@ Fill the blank cells from your own phone (Settings → AI Models shows the deleg
 | Cold start to first frame | < 2 s | |
 | Magic Eraser, one stroke region (512 window) | < 1.5 s | |
 | Worst frame while brushing | ≤ 32 ms | |
-| Selfie segmentation (256², whole op incl. resize) | – | |
+| Person segmentation (257², whole op incl. resize) | – | |
 | Tap-to-Select (MagicTouch, whole op) | – | |
 | Expand 4:5 on a 1600 px photo | – | |
 | Upscale 2× of a 1000 px photo (tiles × time) | – | |

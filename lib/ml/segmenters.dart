@@ -6,7 +6,9 @@ import '../core/utils/tiling.dart';
 
 typedef SegRun = Float32List Function(Float32List input);
 
-const int selfieSize = 256;
+const int personSize = 257;
+const int vocClasses = 21;
+const int personClass = 15;
 const int touchSize = 512;
 const int touchRadius = 20;
 
@@ -19,16 +21,27 @@ Uint8List refineMask(Uint8List m) {
   return o;
 }
 
-/// Selfie Segmenter: 256² RGB (0..1) → 256² person probability. The mask is
-/// enlarged bilinearly to w×h, lightly blurred and thresholded around 0.5.
-Uint8List selfieMask(Uint8List rgba, int w, int h, SegRun run) {
-  final small = resizeRgba(rgba, w, h, selfieSize, selfieSize);
-  final p = run(rgbaToNhwc(small, selfieSize));
-  final m = Uint8List(selfieSize * selfieSize);
-  for (var i = 0; i < m.length; i++) {
-    m[i] = (p[i] * 255 + 0.5).floor().clamp(0, 255);
+/// DeepLab v3: 257² RGB (-1..1) → 257²×21 class scores (Pascal VOC). The person
+/// probability (softmax) is enlarged bilinearly to w×h, lightly blurred and
+/// thresholded around 0.5.
+Uint8List personMask(Uint8List rgba, int w, int h, SegRun run) {
+  final small = resizeRgba(rgba, w, h, personSize, personSize);
+  final input = rgbaToNhwc(small, personSize, mul: 1 / 127.5);
+  for (var i = 0; i < input.length; i++) {
+    input[i] -= 1;
   }
-  final big = resizeMask(m, selfieSize, selfieSize, w, h);
+  final p = run(input);
+  final m = Uint8List(personSize * personSize);
+  for (var i = 0; i < m.length; i++) {
+    final o = i * vocClasses;
+    final person = p[o + personClass];
+    var sum = 0.0;
+    for (var c = 0; c < vocClasses; c++) {
+      sum += math.exp(p[o + c] - person);
+    }
+    m[i] = (255 / sum + 0.5).floor().clamp(0, 255);
+  }
+  final big = resizeMask(m, personSize, personSize, w, h);
   return refineMask(blurMask(big, w, h, math.max(1, math.max(w, h) ~/ 400)));
 }
 
